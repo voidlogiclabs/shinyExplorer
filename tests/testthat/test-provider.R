@@ -119,3 +119,59 @@ test_that("local_provider enforces hidden-path, filename, symlink, and preview b
     expect_false("escape_dir" %in% provider_list(prov_no_hide, "Work")$name)
   }
 })
+
+test_that("local_provider handles unnamed roots, empty dirs, mkdir errors, and rich previews", {
+  tmp <- tempfile("xpl_cov_")
+  dir.create(file.path(tmp, "empty_sub"), recursive = TRUE)
+  dir.create(file.path(tmp, "dup_a", "same"), recursive = TRUE)
+  dir.create(file.path(tmp, "dup_b", "same"), recursive = TRUE)
+  on.exit(unlink(tmp, recursive = TRUE, force = TRUE), add = TRUE)
+
+  # Unnamed / partially named duplicate roots get unique names
+  prov_unnamed <- local_provider(c(file.path(tmp, "dup_a", "same"), file.path(tmp, "dup_b", "same")))
+  expect_named(provider_roots(prov_unnamed), c("same", "same_1"))
+  expect_error(local_provider(c(NA_character_)), "non-empty character")
+
+  prov_ro <- local_provider(c(Work = tmp), allow_mkdir = FALSE)
+  expect_error(provider_mkdir(prov_ro, "Work", "", "blocked"), "disabled")
+  expect_equal(nrow(provider_list(prov_ro, "Work", "empty_sub")), 0L)
+
+  prov_rw <- local_provider(c(Work = tmp), allow_mkdir = TRUE)
+  expect_error(provider_mkdir(prov_rw, "Work", "", "   "), "non-empty string")
+  expect_error(provider_mkdir(prov_rw, "Work", "", "empty_sub"), "already exists")
+  expect_error(provider_resolve(prov_rw, "Work", "no_such_parent/file.txt", must_exist = FALSE), "Parent directory")
+  sub_created <- provider_mkdir(prov_rw, "Work", "empty_sub", "child")
+  expect_equal(sub_created$rel_path, "empty_sub/child")
+
+  # Directory listing on a file fails cleanly
+  writeLines("hello", file.path(tmp, "plain.txt"))
+  expect_error(provider_list(prov_rw, "Work", "plain.txt"), "not a directory")
+
+  # Root directory preview + non-empty directory preview
+  root_prev <- provider_preview(prov_rw, "Work", "")
+  expect_equal(root_prev$kind, "dir")
+  expect_equal(root_prev$name, "Work")
+  expect_true(root_prev$dir_count >= 1L)
+  expect_true(root_prev$file_count >= 1L)
+
+  # Image MIME types (.jpg, .png) and truncated text / wide & long TSV preview
+  writeBin(as.raw(c(0xff, 0xd8, 0xff, 0xe0)), file.path(tmp, "pic.jpg"))
+  writeBin(as.raw(c(0x89, 0x50, 0x4e, 0x47)), file.path(tmp, "pic.png"))
+  expect_match(provider_preview(prov_rw, "Work", "pic.jpg")$data_uri, "^data:image/jpeg;base64,")
+  expect_match(provider_preview(prov_rw, "Work", "pic.png")$data_uri, "^data:image/png;base64,")
+
+  big_txt <- paste(rep(paste(rep("x", 80), collapse = ""), 40), collapse = "\n")
+  writeLines(big_txt, file.path(tmp, "long.txt"))
+  long_prev <- provider_preview(prov_rw, "Work", "long.txt", max_bytes = 128L)
+  expect_true(long_prev$truncated)
+  expect_match(long_prev$size, "KB")
+
+  cols_10 <- paste0("c", 1:10, collapse = "\t")
+  rows_20 <- vapply(1:20, function(i) paste(rep(i, 10), collapse = "\t"), character(1L))
+  writeLines(c(cols_10, rows_20), file.path(tmp, "wide.tsv"))
+  tsv_prev <- provider_preview(prov_rw, "Work", "wide.tsv")
+  expect_true(tsv_prev$table$truncated_rows)
+  expect_true(tsv_prev$table$truncated_cols)
+  expect_length(tsv_prev$table$headers, 8L)
+  expect_length(tsv_prev$table$rows, 15L)
+})

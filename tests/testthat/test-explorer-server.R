@@ -180,3 +180,144 @@ test_that("explorer_server safely handles malformed inputs, hidden paths, and sa
     }
   )
 })
+
+test_that("explorer_server exercises open modal state sync, tree, sort, view, slots, files, and dir modes", {
+  tmp1 <- tempfile("xpl_root1_")
+  tmp2 <- tempfile("xpl_root2_")
+  dir.create(tmp1, recursive = TRUE)
+  dir.create(file.path(tmp2, "sub", "leaf"), recursive = TRUE)
+  writeLines("x <- 1", file.path(tmp2, "alpha.R"))
+  writeLines("a,b\n1,2", file.path(tmp2, "zeta.csv"))
+  writeLines("nested", file.path(tmp2, "sub", "nested.txt"))
+  on.exit({
+    unlink(tmp1, recursive = TRUE, force = TRUE)
+    unlink(tmp2, recursive = TRUE, force = TRUE)
+  }, add = TRUE)
+
+  expect_error(explorer_server("bad1", roots = c(A = tmp1), theme = list()), "explorer_theme")
+  expect_error(explorer_server("bad2", roots = c(A = tmp1), slots = list()), "explorer_slots")
+
+  captured_slot_state <- NULL
+  test_slots <- explorer_slots(
+    sidebar = explorer_slot(
+      ui = function(id) shiny::tags$div(id = id, "Side"),
+      server = function(id, st) {
+        captured_slot_state <<- st
+      }
+    )
+  )
+  cols <- explorer_columns(
+    explorer_column("ext_up", "Ext", fn = function(item) toupper(item$ext)),
+    explorer_column("no_fn", "NoFn", fn = NULL)
+  )
+
+  # 1. Open modal, exercise snapshot observe(), tree expand/collapse, sorting, views, preview, and slot state in "files" mode
+  shiny::testServer(
+    explorer_server,
+    args = list(
+      roots = c(First = tmp1, Second = tmp2),
+      default_root = "Second",
+      mode = "files",
+      columns = cols,
+      slots = test_slots
+    ),
+    {
+      expect_equal(state$root, "Second")
+      session$setInputs(trigger = 1)
+      expect_true(state$is_open)
+      expect_true(modal_mounted())
+      expect_false(is.null(captured_slot_state))
+      expect_null(captured_slot_state$active_item())
+
+      # Expand and collapse root tree node, plus navigate into sub/leaf for multi-segment breadcrumbs
+      session$setInputs(xpl_tree_toggle = list(root = "Second", rel_path = ""))
+      expect_true("Second::" %in% names(state$expanded_trees))
+      session$flushReact()
+
+      session$setInputs(xpl_tree_toggle = list(root = "Second", rel_path = ""))
+      expect_false("Second::" %in% names(state$expanded_trees))
+
+      # Sort across built-in, custom, and fallback columns + toggle desc
+      for (col_id in c("modified", "type", "size", "ext_up", "no_fn", "unknown_col")) {
+        session$setInputs(xpl_sort = list(col = col_id))
+        expect_equal(state$sort_col, col_id)
+        session$setInputs(xpl_sort = list(col = col_id))
+        expect_equal(state$sort_dir, "desc")
+      }
+
+      # View mode, preview toggle, refresh, and multi-selection
+      session$setInputs(xpl_view_mode = "grid")
+      expect_equal(state$view_mode, "grid")
+      session$setInputs(xpl_preview_toggle = 1)
+      expect_false(state$preview_open)
+      session$setInputs(xpl_preview_toggle = 2)
+      expect_true(state$preview_open)
+      session$setInputs(xpl_history = list(action = "refresh", t = 10))
+      captured_slot_state$refresh()
+
+      session$setInputs(xpl_select = c("alpha.R", "zeta.csv"))
+      expect_equal(captured_slot_state$active_item()$name[[1L]], "zeta.csv")
+      session$flushReact()
+
+      session$setInputs(xpl_confirm = 1)
+      res <- session$returned()
+      expect_equal(res$mode, "files")
+      expect_equal(res$names, c("zeta.csv", "alpha.R"))
+      expect_false(state$is_open)
+
+      # Re-open, navigate into nested subdir, then cancel
+      session$setInputs(trigger = 2)
+      session$setInputs(xpl_nav = list(root = "Second", rel_path = "sub/leaf"))
+      session$flushReact()
+      session$setInputs(xpl_cancel = 1)
+      expect_false(state$is_open)
+    }
+  )
+
+  # 2. Directory mode confirming current folder with empty selection
+  shiny::testServer(
+    explorer_server,
+    args = list(
+      roots = c(Second = tmp2),
+      default_path = "sub",
+      mode = "dir"
+    ),
+    {
+      session$setInputs(trigger = 1)
+      session$flushReact()
+      session$setInputs(xpl_confirm = 1)
+      res <- session$returned()
+      expect_equal(res$mode, "dir")
+      expect_equal(res$names, "sub")
+      expect_true(res$is_dir)
+    }
+  )
+
+  # 3. Failing provider_list() and provider_preview() are caught gracefully
+  err_prov <- structure(list(allow_mkdir = FALSE), class = c("xpl_err_test_provider", "xpl_provider"))
+  registerS3method("provider_roots", "xpl_err_test_provider", function(provider) c(Err = "/err"), envir = asNamespace("shinyExplorer"))
+  registerS3method("provider_resolve", "xpl_err_test_provider", function(provider, root, rel_path = "", must_exist = TRUE) {
+    list(root = root, root_path = "/err", rel_path = rel_path, full_path = "/err")
+  }, envir = asNamespace("shinyExplorer"))
+  registerS3method("provider_list", "xpl_err_test_provider", function(provider, root, rel_path = "", include_hidden = NULL) {
+    stop("Simulated listing failure", call. = FALSE)
+  }, envir = asNamespace("shinyExplorer"))
+  registerS3method("provider_tree", "xpl_err_test_provider", function(provider, root, rel_path = "") {
+    stop("Simulated tree failure", call. = FALSE)
+  }, envir = asNamespace("shinyExplorer"))
+  registerS3method("provider_preview", "xpl_err_test_provider", function(provider, root, rel_path = "", max_bytes = 24576L) {
+    stop("Simulated preview failure", call. = FALSE)
+  }, envir = asNamespace("shinyExplorer"))
+
+  shiny::testServer(
+    explorer_server,
+    args = list(provider = err_prov, mode = "file"),
+    {
+      session$setInputs(trigger = 1)
+      session$setInputs(xpl_tree_toggle = list(root = "Err", rel_path = ""))
+      session$flushReact()
+      expect_match(state$list_error, "Simulated listing failure")
+      expect_equal(nrow(visible_items()), 0L)
+    }
+  )
+})

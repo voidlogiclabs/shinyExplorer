@@ -12,6 +12,10 @@ test_that("explorer_theme normalizes presets, accent, tokens, and custom CSS", {
   expect_equal(th$tokens[["--xpl-radius"]], "12px")
   expect_equal(th$tokens[["--xpl-bg"]], "#101010")
   expect_match(shinyExplorer:::theme_inline_style(th), "--xpl-accent: #ff5500;")
+
+  expect_error(explorer_theme(tokens = "bad"), "named list")
+  th_empty <- explorer_theme(tokens = list(bg = "", radius = NULL))
+  expect_null(shinyExplorer:::theme_inline_style(th_empty))
 })
 
 test_that("explorer_slots wraps static UI and module slot specs", {
@@ -26,14 +30,27 @@ test_that("explorer_slots wraps static UI and module slot specs", {
   expect_s3_class(sl$sidebar, "xpl_slot")
   expect_null(sl$toolbar)
   expect_true(is.function(sl$preview$server))
+  expect_null(shinyExplorer:::render_slot_ui(NULL, "id"))
+  expect_error(explorer_slot(ui = 123), "tag/tagList")
+  expect_error(explorer_slot(ui = shiny::tags$div(), server = "bad"), "NULL or a function")
 })
 
 test_that("default hooks handle icons, filtering, columns, and validation", {
   cols <- explorer_columns(explorer_column("tag", "Tag", fn = function(x) "v1"))
   expect_length(cols, 5L)
+  cols_no_def <- explorer_columns(explorer_column("only", "Only"), include_defaults = FALSE)
+  expect_length(cols_no_def, 1L)
+  expect_error(explorer_column("x", "X", fn = "bad"), "must be a function")
+  expect_error(explorer_columns("not_a_column"), "explorer_column")
+
   expect_equal(default_icon_fn(list(is_dir = TRUE, ext = "")), "folder")
   expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "csv")), "table")
   expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "R")), "code")
+  expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "json")), "data")
+  expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "png")), "image")
+  expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "md")), "doc")
+  expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "zip")), "archive")
+  expect_equal(default_icon_fn(list(is_dir = FALSE, ext = "xyz")), "file")
 
   df <- data.frame(
     name = c("docs", "report.csv", "script.R"),
@@ -41,13 +58,18 @@ test_that("default hooks handle icons, filtering, columns, and validation", {
     ext = c("", "csv", "r"),
     stringsAsFactors = FALSE
   )
+  expect_equal(nrow(default_filter_fn(df[0, ])), 0L)
   filtered <- default_filter_fn(df, query = "rep", ext_filter = "csv")
   expect_equal(filtered$name, "report.csv")
 
   expect_false(default_validate_fn(df[0, ], mode = "file")$valid)
   expect_false(default_validate_fn(df[1, ], mode = "file")$valid)
+  expect_false(default_validate_fn(df[2:3, ], mode = "file")$valid)
   expect_true(default_validate_fn(df[2, ], mode = "file")$valid)
   expect_true(default_validate_fn(df[1, ], mode = "dir")$valid)
+  expect_false(default_validate_fn(df[2, ], mode = "dir")$valid)
+  expect_false(default_validate_fn(df[c(1, 2), ], mode = "dir")$valid)
+  expect_false(default_validate_fn(df[0, ], mode = "save", save_name = "   ")$valid)
   expect_true(default_validate_fn(df[0, ], mode = "save", save_name = "out.csv")$valid)
   expect_false(default_validate_fn(df[0, ], mode = "save", save_name = "bad|name")$valid)
   expect_false(default_validate_fn(df[0, ], mode = "save", save_name = "CON.csv")$valid)
