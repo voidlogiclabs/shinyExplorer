@@ -63,7 +63,7 @@ prov <- local_provider(
 # Inspect configured root labels
 provider_roots(prov)
 #>                                   Workspace 
-#> "/tmp/RtmpPtCux2/xpl_vignette_1b7b3b3c6715"
+#> "/tmp/RtmpwvNeZ8/xpl_vignette_1b624f815160"
 
 # List root contents
 listing <- provider_list(prov, root = "Workspace")
@@ -75,7 +75,7 @@ listing[, c("name", "is_dir", "type", "size")]
 # List immediate child folders for the navigation tree
 provider_tree(prov, root = "Workspace")
 #>   name      root rel_path                                      full_path
-#> 1 docs Workspace     docs /tmp/RtmpPtCux2/xpl_vignette_1b7b3b3c6715/docs
+#> 1 docs Workspace     docs /tmp/RtmpwvNeZ8/xpl_vignette_1b624f815160/docs
 
 # Create a subfolder safely
 created <- provider_mkdir(prov, root = "Workspace", rel_path = "docs", name = "exports")

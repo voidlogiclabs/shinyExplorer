@@ -144,7 +144,7 @@ R:</p>
 <span><span class="co"># Inspect configured root labels</span></span>
 <span><span class="fu"><a href="../reference/local_provider.html">provider_roots</a></span><span class="op">(</span><span class="va">prov</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                   Workspace </span></span>
-<span><span class="co">#&gt; "/tmp/RtmpPtCux2/xpl_vignette_1b7b3b3c6715"</span></span>
+<span><span class="co">#&gt; "/tmp/RtmpwvNeZ8/xpl_vignette_1b624f815160"</span></span>
 <span></span>
 <span><span class="co"># List root contents</span></span>
 <span><span class="va">listing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provider_list.html">provider_list</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span><span class="op">)</span></span>
@@ -156,7 +156,7 @@ R:</p>
 <span><span class="co"># List immediate child folders for the navigation tree</span></span>
 <span><span class="fu"><a href="../reference/provider_tree.html">provider_tree</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   name      root rel_path                                      full_path</span></span>
-<span><span class="co">#&gt; 1 docs Workspace     docs /tmp/RtmpPtCux2/xpl_vignette_1b7b3b3c6715/docs</span></span>
+<span><span class="co">#&gt; 1 docs Workspace     docs /tmp/RtmpwvNeZ8/xpl_vignette_1b624f815160/docs</span></span>
 <span></span>
 <span><span class="co"># Create a subfolder safely</span></span>
 <span><span class="va">created</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provider_mkdir.html">provider_mkdir</a></span><span class="op">(</span><span class="va">prov</span>, root <span class="op">=</span> <span class="st">"Workspace"</span>, rel_path <span class="op">=</span> <span class="st">"docs"</span>, name <span class="op">=</span> <span class="st">"exports"</span><span class="op">)</span></span>
