@@ -84,6 +84,9 @@ explorer_server <- function(id,
     names(avail_roots)[[1L]]
   }
   init_loc <- provider_resolve(provider, root = init_root, rel_path = default_path, must_exist = TRUE)
+  if (inherits(provider, "xpl_local_provider") && !fs::dir_exists(init_loc$full_path)) {
+    stop(sprintf("`default_path` must be a directory: '%s'", init_loc$rel_path), call. = FALSE)
+  }
   filter_map <- normalize_filetypes(filetypes)
 
   controls <- new.env(parent = emptyenv())
@@ -126,6 +129,10 @@ explorer_server <- function(id,
         }
       )
       if (is.null(resolved)) return(invisible(FALSE))
+      if (inherits(provider, "xpl_local_provider") && !fs::dir_exists(resolved$full_path)) {
+        state$validation_msg <- sprintf("Target is not a directory: '%s'", resolved$rel_path)
+        return(invisible(FALSE))
+      }
 
       if (isTRUE(record_history) &&
           (!identical(state$root, resolved$root) || !identical(state$rel_path, resolved$rel_path))) {
@@ -283,8 +290,11 @@ explorer_server <- function(id,
       if (mode %in% c("file", "dir", "save") && length(rels) > 1L) {
         rels <- rels[[1L]]
       }
+      changed <- !identical(state$selected_rels, rels)
       state$selected_rels <- rels
-      state$validation_msg <- ""
+      if (changed) {
+        state$validation_msg <- ""
+      }
       if (mode == "save" && length(rels) == 1L) {
         df <- visible_items()
         hit <- df[df$rel_path == rels[[1L]], , drop = FALSE]
@@ -381,6 +391,10 @@ explorer_server <- function(id,
 
     shiny::observeEvent(input$xpl_confirm, {
       sel <- selected_items()
+      if (mode == "dir" && nrow(sel) == 0L && nzchar(state$list_error)) {
+        state$validation_msg <- state$list_error
+        return()
+      }
       clean_save_name <- trimws(as_scalar_chr(state$save_name, ""))
       check <- validate_fn(sel, mode = mode, save_name = clean_save_name)
       if (!isTRUE(check$valid)) {

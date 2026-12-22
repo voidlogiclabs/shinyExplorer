@@ -59,8 +59,21 @@ test_that("default hooks handle icons, filtering, columns, and validation", {
     stringsAsFactors = FALSE
   )
   expect_equal(nrow(default_filter_fn(df[0, ])), 0L)
-  filtered <- default_filter_fn(df, query = "rep", ext_filter = "csv")
+  filtered <- default_filter_fn(df, query = "REP", ext_filter = "csv")
   expect_equal(filtered$name, "report.csv")
+
+  # Literal matching prevents regex crashes/injection on metacharacters and non-scalar input
+  df_meta <- data.frame(
+    name = c("report(1).csv", "data[a+b].csv", "plain.csv"),
+    is_dir = c(FALSE, FALSE, FALSE),
+    ext = c("csv", "csv", "csv"),
+    stringsAsFactors = FALSE
+  )
+  expect_equal(default_filter_fn(df_meta, query = "(1)")$name, "report(1).csv")
+  expect_equal(default_filter_fn(df_meta, query = "[a+b]")$name, "data[a+b].csv")
+  expect_equal(nrow(default_filter_fn(df_meta, query = "[")), 1L)
+  expect_equal(default_filter_fn(df_meta, query = c("plain", "report"))$name, "plain.csv")
+  expect_equal(nrow(default_filter_fn(df_meta, query = NULL)), 3L)
 
   expect_false(default_validate_fn(df[0, ], mode = "file")$valid)
   expect_false(default_validate_fn(df[1, ], mode = "file")$valid)

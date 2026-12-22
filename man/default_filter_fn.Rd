@@ -9,7 +9,7 @@ default_filter_fn(items, query = "", ext_filter = NULL)
 \arguments{
 \item{items}{Data.frame returned by \code{provider_list()}.}
 
-\item{query}{Search query string.}
+\item{query}{Literal search query string (matched case-insensitively).}
 
 \item{ext_filter}{Optional character vector of allowed extensions (without dot).}
 }
@@ -17,7 +17,8 @@ default_filter_fn(items, query = "", ext_filter = NULL)
 Filtered data.frame.
 }
 \description{
-Filters directory listing rows by search query and active file extension filter.
-Folders are always kept when filtering by extension so users can continue
-navigating subdirectories.
+Filters directory listing rows by case-insensitive literal substring search
+query and active file extension filter. Folders are always kept when
+filtering by extension so users can continue navigating subdirectories. Apps
+needing regex or fuzzy matching can pass a custom \code{filter_fn}.
 }

@@ -320,4 +320,34 @@ test_that("explorer_server exercises open modal state sync, tree, sort, view, sl
       expect_equal(nrow(visible_items()), 0L)
     }
   )
+
+  # 4. File paths cannot be navigated to as folders or confirmed in "dir" mode
+  expect_error(
+    explorer_server("bad_default", roots = c(Second = tmp2), default_path = "alpha.R"),
+    "must be a directory"
+  )
+
+  shiny::testServer(
+    explorer_server,
+    args = list(roots = c(Second = tmp2), mode = "dir"),
+    {
+      session$setInputs(xpl_nav = list(root = "Second", rel_path = "alpha.R"))
+      expect_equal(state$rel_path, "")
+      expect_length(state$back_stack, 0L)
+      expect_match(state$validation_msg, "not a directory")
+    }
+  )
+
+  shiny::testServer(
+    explorer_server,
+    args = list(provider = err_prov, mode = "dir"),
+    {
+      session$setInputs(trigger = 1)
+      session$flushReact()
+      expect_match(state$list_error, "Simulated listing failure")
+      session$setInputs(xpl_confirm = 1)
+      expect_null(session$returned())
+      expect_match(state$validation_msg, "Simulated listing failure")
+    }
+  )
 })

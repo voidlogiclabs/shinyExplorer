@@ -92,12 +92,13 @@ default_icon_fn <- function(item) {
 
 #' Default Filter Hook
 #'
-#' Filters directory listing rows by search query and active file extension filter.
-#' Folders are always kept when filtering by extension so users can continue
-#' navigating subdirectories.
+#' Filters directory listing rows by case-insensitive literal substring search
+#' query and active file extension filter. Folders are always kept when
+#' filtering by extension so users can continue navigating subdirectories. Apps
+#' needing regex or fuzzy matching can pass a custom \code{filter_fn}.
 #'
 #' @param items Data.frame returned by \code{provider_list()}.
-#' @param query Search query string.
+#' @param query Literal search query string (matched case-insensitively).
 #' @param ext_filter Optional character vector of allowed extensions (without dot).
 #'
 #' @return Filtered data.frame.
@@ -117,9 +118,13 @@ default_filter_fn <- function(items, query = "", ext_filter = NULL) {
     }
   }
 
-  q <- trimws(as.character(query %||% ""))
+  q <- if (is.null(query) || length(query) == 0L || is.list(query) || is.na(query[[1L]])) {
+    ""
+  } else {
+    trimws(as.character(query[[1L]]))
+  }
   if (nzchar(q)) {
-    keep <- keep & grepl(q, items$name, ignore.case = TRUE, fixed = FALSE)
+    keep <- keep & grepl(tolower(q), tolower(items$name), fixed = TRUE)
   }
 
   items[keep, , drop = FALSE]
