@@ -1,8 +1,10 @@
 # Default Filter Hook
 
-Filters directory listing rows by search query and active file extension
-filter. Folders are always kept when filtering by extension so users can
-continue navigating subdirectories.
+Filters directory listing rows by case-insensitive literal substring
+search query and active file extension filter. Folders are always kept
+when filtering by extension so users can continue navigating
+subdirectories. Apps needing regex or fuzzy matching can pass a custom
+`filter_fn`.
 
 ## Usage
 
@@ -19,7 +21,7 @@ default_filter_fn(items, query = "", ext_filter = NULL)
 
 - query:
 
-  Search query string.
+  Literal search query string (matched case-insensitively).
 
 - ext_filter:
 
