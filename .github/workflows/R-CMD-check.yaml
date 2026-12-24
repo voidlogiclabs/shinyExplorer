@@ -24,7 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-15, r: 'release', args: 'c("--as-cran", "--no-manual")'}
           - {os: macos-15-intel, r: 'release', args: 'c("--as-cran", "--no-manual")'}
           - {os: windows-latest, r: 'release', args: 'c("--no-manual")'}
           - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release', args: 'c("--no-manual")'}
