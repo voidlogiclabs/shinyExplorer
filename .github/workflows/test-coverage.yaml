@@ -16,6 +16,10 @@ permissions: read-all
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
@@ -61,7 +65,44 @@ jobs:
           if (nzchar(summary_path)) {
             writeLines(lines, summary_path)
           }
+          writeLines(lines, "coverage-summary.md")
           covr::to_cobertura(cov, filename = "cobertura.xml")
+
+      - name: Post or update coverage PR comment
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- shinyExplorer-test-coverage -->';
+            const report = fs.readFileSync('coverage-summary.md', 'utf8').trim();
+            const headSha = (context.payload.pull_request && context.payload.pull_request.head.sha) || context.sha;
+            const shortSha = headSha.slice(0, 7);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `${marker}\n${report}\n\n_Commit \`${shortSha}\` · [Full workflow run](${runUrl})_`;
+
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner: context.repo.owner, repo: context.repo.repo, issue_number, per_page: 100 }
+            );
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                body,
+              });
+            }
 
       - name: Upload Cobertura coverage artifact
         uses: actions/upload-artifact@v4
