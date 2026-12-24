@@ -19,3 +19,7 @@ either a built-in key (\code{"folder"}, \code{"code"}, \code{"table"},
 \code{"data"}, \code{"doc"}, \code{"image"}, \code{"archive"}, \code{"file"})
 or raw inline HTML/SVG markup.
 }
+\examples{
+default_icon_fn(list(is_dir = TRUE, ext = ""))
+default_icon_fn(list(is_dir = FALSE, ext = "csv"))
+}

@@ -8,6 +8,15 @@
 #'   for custom computed columns.
 #'
 #' @return An \code{xpl_column} object.
+#' @examples
+#' col <- explorer_column(
+#'   id = "ext_upper",
+#'   label = "Ext",
+#'   width = "70px",
+#'   align = "center",
+#'   fn = function(item) toupper(item$ext)
+#' )
+#' col$label
 #' @export
 explorer_column <- function(id, label, width = NULL, align = c("left", "right", "center"), fn = NULL) {
   align <- match.arg(align)
@@ -29,6 +38,11 @@ explorer_column <- function(id, label, width = NULL, align = c("left", "right", 
 #' @param include_defaults Logical; include the standard 4 Explorer columns.
 #'
 #' @return A list of \code{xpl_column} objects.
+#' @examples
+#' cols <- explorer_columns(
+#'   explorer_column("ext_tag", "Ext", width = "70px", align = "center")
+#' )
+#' vapply(cols, function(x) x$id, character(1L))
 #' @export
 explorer_columns <- function(..., include_defaults = TRUE) {
   custom <- list(...)
@@ -63,6 +77,9 @@ explorer_columns <- function(..., include_defaults = TRUE) {
 #' @param item A single-row list or data.frame representing an entry.
 #'
 #' @return Character scalar icon key.
+#' @examples
+#' default_icon_fn(list(is_dir = TRUE, ext = ""))
+#' default_icon_fn(list(is_dir = FALSE, ext = "csv"))
 #' @export
 default_icon_fn <- function(item) {
   if (isTRUE(item$is_dir)) {
@@ -102,6 +119,14 @@ default_icon_fn <- function(item) {
 #' @param ext_filter Optional character vector of allowed extensions (without dot).
 #'
 #' @return Filtered data.frame.
+#' @examples
+#' items <- data.frame(
+#'   name = c("docs", "sales.csv", "notes.txt"),
+#'   is_dir = c(TRUE, FALSE, FALSE),
+#'   ext = c("", "csv", "txt"),
+#'   stringsAsFactors = FALSE
+#' )
+#' default_filter_fn(items, query = "sal", ext_filter = "csv")
 #' @export
 default_filter_fn <- function(items, query = "", ext_filter = NULL) {
   if (nrow(items) == 0L) {
@@ -139,6 +164,10 @@ default_filter_fn <- function(items, query = "", ext_filter = NULL) {
 #' @param save_name Filename string entered in \code{"save"} mode.
 #'
 #' @return A list with \code{valid} (logical) and \code{message} (character).
+#' @examples
+#' sel <- data.frame(name = "sales.csv", is_dir = FALSE, stringsAsFactors = FALSE)
+#' default_validate_fn(sel, mode = "file")
+#' default_validate_fn(sel[0, , drop = FALSE], mode = "save", save_name = "out.csv")
 #' @export
 default_validate_fn <- function(selection,
                                 mode = c("file", "files", "dir", "save"),

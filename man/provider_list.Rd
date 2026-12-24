@@ -16,8 +16,19 @@ provider_list(provider, root, rel_path = "", include_hidden = NULL)
 \item{include_hidden}{Optional logical override for hidden files.}
 }
 \value{
-A data.frame of file and directory entries.
+A data.frame of file and directory entries with columns \code{name},
+\code{root}, \code{rel_path}, \code{full_path}, \code{is_dir}, \code{ext},
+\code{type}, \code{size_bytes}, \code{size}, \code{modified_ts}, and
+\code{modified}.
 }
 \description{
 List Directory Contents Safely
+}
+\examples{
+tmp <- tempfile("xpl_list_")
+dir.create(file.path(tmp, "docs"), recursive = TRUE)
+writeLines("a,b\n1,2", file.path(tmp, "data.csv"))
+prov <- local_provider(c(Work = tmp))
+provider_list(prov, "Work")[, c("name", "is_dir", "type")]
+unlink(tmp, recursive = TRUE)
 }

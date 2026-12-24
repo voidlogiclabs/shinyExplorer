@@ -25,3 +25,9 @@ An object of class \code{"xpl_slots"}.
 \description{
 Configure Pluggable Modal Slots for \code{shinyExplorer}
 }
+\examples{
+slots <- explorer_slots(
+  footer = htmltools::tags$span("Read-only")
+)
+names(slots)
+}

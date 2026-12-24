@@ -21,10 +21,20 @@ are shown by default.}
 \item{provider}{An \code{xpl_provider} object.}
 }
 \value{
-An object of class \code{c("xpl_local_provider", "xpl_provider")}.
+For \code{local_provider()}, an object of class
+\code{c("xpl_local_provider", "xpl_provider")}. For
+\code{provider_roots()}, a named character vector of canonicalized root
+directory paths.
 }
 \description{
 Builds a filesystem provider backed by \pkg{fs} that strictly confines all
 navigation, listing, folder creation, and preview reads inside declared
 \code{roots}.
+}
+\examples{
+tmp <- tempfile("xpl_root_")
+dir.create(tmp)
+prov <- local_provider(c(Work = tmp))
+provider_roots(prov)
+unlink(tmp, recursive = TRUE)
 }

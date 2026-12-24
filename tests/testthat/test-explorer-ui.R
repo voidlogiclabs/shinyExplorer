@@ -232,3 +232,32 @@ test_that("explorer.js includes XSS and data URI escaping guards", {
   expect_match(js_txt, "escapeHtml(gridTemplate)", fixed = TRUE)
   expect_match(js_txt, "^data:image\\/(png|jpeg|gif|webp|svg\\+xml);base64,", fixed = TRUE)
 })
+
+test_that("icon-only modal controls carry aria-label and demo app guards optional bslib", {
+  modal_html <- htmltools::renderTags(
+    shinyExplorer:::build_explorer_modal(
+      ns = shiny::NS("a11y"),
+      title = "A11y Check",
+      mode = "file",
+      theme = explorer_theme("windows"),
+      slots = explorer_slots(),
+      columns = explorer_columns(),
+      filetypes = NULL,
+      allow_mkdir = FALSE
+    )
+  )$html
+
+  for (lbl in c("Details view", "Grid view", "Toggle preview pane", "Back", "Forward", "Up", "Refresh")) {
+    expect_match(modal_html, paste0('aria-label="', lbl, '"'), fixed = TRUE)
+  }
+
+  demo_path <- system.file("examples", "app.R", package = "shinyExplorer")
+  if (!nzchar(demo_path) && file.exists("inst/examples/app.R")) {
+    demo_path <- "inst/examples/app.R"
+  }
+  expect_true(file.exists(demo_path))
+  demo_src <- paste(readLines(demo_path, warn = FALSE), collapse = "\n")
+  expect_no_error(parse(text = demo_src))
+  expect_false(grepl("library\\(bslib\\)", demo_src))
+  expect_match(demo_src, 'requireNamespace("bslib", quietly = TRUE)', fixed = TRUE)
+})

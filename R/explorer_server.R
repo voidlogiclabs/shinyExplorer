@@ -28,12 +28,26 @@
 #' @param columns List of \code{explorer_column()} objects for Details view.
 #' @param icon_fn Function \code{function(item)} returning an icon key or HTML/SVG.
 #' @param filter_fn Function \code{function(items, query, ext_filter)} filtering rows.
-#' @param validate_fn Function \code{function(selection, mode, save_name)} validating confirmation.
+#' @param validate_fn Function \code{function(selection, mode, save_name)}
+#'   validating confirmation.
 #'
 #' @return A \code{shiny::reactive()} expression returning \code{NULL} until the
 #'   user confirms, then a list with \code{paths}, \code{rel_paths}, \code{root},
-#'   \code{names}, \code{mode}, and \code{is_dir}. Has \code{open} and
-#'   \code{close} attributes for programmatic control via \code{open_explorer()}.
+#'   \code{names}, \code{mode}, \code{is_dir}, and (in \code{"save"} mode)
+#'   \code{exists}. Has \code{open} and \code{close} attributes for
+#'   programmatic control via \code{open_explorer()} and \code{close_explorer()}.
+#' @examples
+#' if (interactive()) {
+#'   ui <- shiny::fluidPage(
+#'     explorer_button("picker", "Open File..."),
+#'     shiny::verbatimTextOutput("picked")
+#'   )
+#'   server <- function(input, output, session) {
+#'     res <- explorer_server("picker", roots = c(Data = tempdir()))
+#'     output$picked <- shiny::renderPrint(res())
+#'   }
+#'   shiny::shinyApp(ui, server)
+#' }
 #' @export
 explorer_server <- function(id,
                             roots = c(Home = fs::path_home()),
@@ -628,7 +642,7 @@ build_confirmed_result <- function(provider, mode, root, rel_path, full_path, se
       names = save_name,
       mode = mode,
       is_dir = FALSE,
-      exists = fs::file_exists(resolved$full_path)
+      exists = isTRUE(unname(fs::file_exists(resolved$full_path)))
     ))
   }
 

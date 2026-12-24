@@ -18,3 +18,9 @@ A list of \code{xpl_column} objects.
 Combines the built-in Windows Explorer columns (\code{Name},
 \code{Date modified}, \code{Type}, \code{Size}) with optional custom columns.
 }
+\examples{
+cols <- explorer_columns(
+  explorer_column("ext_tag", "Ext", width = "70px", align = "center")
+)
+vapply(cols, function(x) x$id, character(1L))
+}

@@ -12,6 +12,11 @@
 #'   \code{active_item}, \code{mode}, \code{navigate}).
 #'
 #' @return An object of class \code{"xpl_slot"}.
+#' @examples
+#' sl <- explorer_slot(
+#'   ui = function(id) htmltools::tags$div(id = id, "Custom slot")
+#' )
+#' inherits(sl, "xpl_slot")
 #' @export
 explorer_slot <- function(ui, server = NULL) {
   if (!is.function(ui) && !inherits(ui, c("shiny.tag", "shiny.tag.list", "html", "character"))) {
@@ -38,6 +43,11 @@ explorer_slot <- function(ui, server = NULL) {
 #'   modal footer bar.
 #'
 #' @return An object of class \code{"xpl_slots"}.
+#' @examples
+#' slots <- explorer_slots(
+#'   footer = htmltools::tags$span("Read-only")
+#' )
+#' names(slots)
 #' @export
 explorer_slots <- function(toolbar = NULL, sidebar = NULL, preview = NULL, footer = NULL) {
   structure(

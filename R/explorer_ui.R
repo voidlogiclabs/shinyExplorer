@@ -4,6 +4,9 @@
 #' stylesheet and JavaScript controller.
 #'
 #' @return An \code{htmlDependency} object.
+#' @examples
+#' dep <- explorer_dependency()
+#' dep$name
 #' @export
 explorer_dependency <- function() {
   pkg_www <- system.file("www", package = "shinyExplorer")
@@ -31,6 +34,9 @@ explorer_dependency <- function() {
 #' @param ... Additional attributes passed to \code{shiny::actionButton()}.
 #'
 #' @return A Shiny UI tag with the \code{shinyExplorer} dependency attached.
+#' @examples
+#' btn <- explorer_button("picker", label = "Open File...")
+#' inherits(btn, "shiny.tag")
 #' @export
 explorer_button <- function(id, label = "Browse...", icon = NULL, class = NULL, ...) {
   ns <- shiny::NS(id)
@@ -54,6 +60,9 @@ explorer_button <- function(id, label = "Browse...", icon = NULL, class = NULL, 
 #' @param id Module ID matching \code{explorer_server(id, ...)}.
 #'
 #' @return An invisible span with the \code{shinyExplorer} dependency attached.
+#' @examples
+#' ui_mount <- explorer_ui("picker")
+#' inherits(ui_mount, "shiny.tag")
 #' @export
 explorer_ui <- function(id) {
   ns <- shiny::NS(id)
@@ -67,9 +76,26 @@ explorer_ui <- function(id) {
 
 #' Programmatically Open or Close an Explorer Modal
 #'
+#' Triggers opening or closing an active Explorer modal from server logic
+#' without requiring a click on \code{explorer_button()}.
+#'
 #' @param explorer The object returned by \code{explorer_server()}.
 #'
 #' @return Invisibly returns \code{explorer}.
+#' @examples
+#' if (interactive()) {
+#'   ui <- shiny::fluidPage(
+#'     explorer_ui("picker"),
+#'     shiny::actionButton("launch", "Open"),
+#'     shiny::actionButton("dismiss", "Close")
+#'   )
+#'   server <- function(input, output, session) {
+#'     picked <- explorer_server("picker", roots = c(Data = tempdir()))
+#'     shiny::observeEvent(input$launch, open_explorer(picked))
+#'     shiny::observeEvent(input$dismiss, close_explorer(picked))
+#'   }
+#'   shiny::shinyApp(ui, server)
+#' }
 #' @export
 open_explorer <- function(explorer) {
   fn <- attr(explorer, "open")
@@ -242,6 +268,7 @@ build_explorer_modal <- function(ns,
               class = paste("xpl-icon-btn", if (initial_view == "details") "is-active" else ""),
               `data-xpl-action` = "view_details",
               title = "Details view",
+              `aria-label` = "Details view",
               htmltools::HTML(xpl_svg("view_details"))
             ),
             htmltools::tags$button(
@@ -249,6 +276,7 @@ build_explorer_modal <- function(ns,
               class = paste("xpl-icon-btn", if (initial_view == "grid") "is-active" else ""),
               `data-xpl-action` = "view_grid",
               title = "Grid view",
+              `aria-label` = "Grid view",
               htmltools::HTML(xpl_svg("view_grid"))
             )
           ),
@@ -257,6 +285,7 @@ build_explorer_modal <- function(ns,
             class = paste("xpl-icon-btn xpl-btn-text", if (isTRUE(show_preview)) "is-active" else ""),
             `data-xpl-action` = "toggle_preview",
             title = "Toggle preview pane",
+            `aria-label` = "Toggle preview pane",
             htmltools::HTML(xpl_svg("preview_pane")),
             htmltools::tags$span("Preview")
           )
@@ -273,6 +302,7 @@ build_explorer_modal <- function(ns,
             class = "xpl-icon-btn",
             `data-xpl-action` = "back",
             title = "Back (Alt+Left)",
+            `aria-label` = "Back",
             disabled = NA,
             htmltools::HTML(xpl_svg("back"))
           ),
@@ -281,6 +311,7 @@ build_explorer_modal <- function(ns,
             class = "xpl-icon-btn",
             `data-xpl-action` = "forward",
             title = "Forward (Alt+Right)",
+            `aria-label` = "Forward",
             disabled = NA,
             htmltools::HTML(xpl_svg("forward"))
           ),
@@ -289,6 +320,7 @@ build_explorer_modal <- function(ns,
             class = "xpl-icon-btn",
             `data-xpl-action` = "up",
             title = "Up (Alt+Up / Backspace)",
+            `aria-label` = "Up",
             disabled = NA,
             htmltools::HTML(xpl_svg("up"))
           ),
@@ -297,6 +329,7 @@ build_explorer_modal <- function(ns,
             class = "xpl-icon-btn",
             `data-xpl-action` = "refresh",
             title = "Refresh",
+            `aria-label` = "Refresh",
             htmltools::HTML(xpl_svg("refresh"))
           )
         ),

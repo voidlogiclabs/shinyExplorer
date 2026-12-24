@@ -16,3 +16,8 @@ Invisibly returns the result of \code{shiny::runApp()}.
 Runs the bundled example application showcasing Windows Explorer modes,
 built-in presets, custom CSS variables, and pluggable modal slots.
 }
+\examples{
+if (interactive()) {
+  run_demo()
+}
+}

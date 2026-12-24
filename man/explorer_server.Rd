@@ -69,16 +69,31 @@ preview, or footer components.}
 
 \item{filter_fn}{Function \code{function(items, query, ext_filter)} filtering rows.}
 
-\item{validate_fn}{Function \code{function(selection, mode, save_name)} validating confirmation.}
+\item{validate_fn}{Function \code{function(selection, mode, save_name)}
+validating confirmation.}
 }
 \value{
 A \code{shiny::reactive()} expression returning \code{NULL} until the
 user confirms, then a list with \code{paths}, \code{rel_paths}, \code{root},
-\code{names}, \code{mode}, and \code{is_dir}. Has \code{open} and
-\code{close} attributes for programmatic control via \code{open_explorer()}.
+\code{names}, \code{mode}, \code{is_dir}, and (in \code{"save"} mode)
+\code{exists}. Has \code{open} and \code{close} attributes for
+programmatic control via \code{open_explorer()} and \code{close_explorer()}.
 }
 \description{
 Powers a Windows File Explorer-style modal dialog for browsing server-side
 files and directories, supporting custom themes, pluggable UI/server slots,
 custom columns, and behavior hooks.
+}
+\examples{
+if (interactive()) {
+  ui <- shiny::fluidPage(
+    explorer_button("picker", "Open File..."),
+    shiny::verbatimTextOutput("picked")
+  )
+  server <- function(input, output, session) {
+    res <- explorer_server("picker", roots = c(Data = tempdir()))
+    output$picked <- shiny::renderPrint(res())
+  }
+  shiny::shinyApp(ui, server)
+}
 }

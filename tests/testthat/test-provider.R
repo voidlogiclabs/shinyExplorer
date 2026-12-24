@@ -175,3 +175,49 @@ test_that("local_provider handles unnamed roots, empty dirs, mkdir errors, and r
   expect_length(tsv_prev$table$headers, 8L)
   expect_length(tsv_prev$table$rows, 15L)
 })
+
+test_that("local_provider handles empty files, encoding, MIME variants, dot-roots, and null rel_path", {
+  tmp <- tempfile(".xpl_dotroot_")
+  dir.create(tmp, recursive = TRUE)
+  dir.create(file.path(tmp, ".secret"), recursive = TRUE)
+  on.exit(unlink(tmp, recursive = TRUE, force = TRUE), add = TRUE)
+
+  prov <- local_provider(c(DotRoot = tmp), show_hidden = FALSE)
+
+  # A root whose own path starts with '.' still allows normal children while blocking hidden children
+  expect_equal(provider_resolve(prov, "DotRoot", NULL)$rel_path, "")
+  expect_equal(provider_resolve(prov, "DotRoot", NA_character_)$rel_path, "")
+  expect_equal(provider_resolve(prov, "DotRoot", "")$rel_path, "")
+  expect_error(provider_resolve(prov, "DotRoot", ".secret"), "hidden paths")
+
+  # 0-byte text and image files
+  file.create(file.path(tmp, "empty.txt"))
+  file.create(file.path(tmp, "empty.png"))
+  prev_empty_txt <- provider_preview(prov, "DotRoot", "empty.txt")
+  expect_equal(prev_empty_txt$kind, "text")
+  expect_equal(prev_empty_txt$text, "")
+  expect_equal(prev_empty_txt$line_count, 0L)
+  prev_empty_img <- provider_preview(prov, "DotRoot", "empty.png")
+  expect_equal(prev_empty_img$kind, "image")
+  expect_equal(prev_empty_img$data_uri, "data:image/png;base64,")
+
+  # Truncated/malformed CSV emits no warning
+  writeBin(charToRaw('a,b\n"unterminated'), file.path(tmp, "trunc.csv"))
+  expect_no_warning(provider_preview(prov, "DotRoot", "trunc.csv"))
+
+  # Invalid UTF-8 bytes are replaced cleanly without throwing
+  writeBin(as.raw(c(0x61, 0xff, 0x62)), file.path(tmp, "badutf8.txt"))
+  prev_utf8 <- provider_preview(prov, "DotRoot", "badutf8.txt")
+  expect_equal(prev_utf8$kind, "text")
+  expect_true(nzchar(prev_utf8$text))
+
+  # Binary file disguised with .txt extension is detected via null byte
+  writeBin(as.raw(c(0x41, 0x00, 0x42)), file.path(tmp, "fake.txt"))
+  expect_equal(provider_preview(prov, "DotRoot", "fake.txt")$kind, "binary")
+
+  # Additional image MIME types (.gif, .webp)
+  writeBin(as.raw(c(0x47, 0x49, 0x46, 0x38)), file.path(tmp, "anim.gif"))
+  writeBin(as.raw(c(0x52, 0x49, 0x46, 0x46)), file.path(tmp, "pic.webp"))
+  expect_match(provider_preview(prov, "DotRoot", "anim.gif")$data_uri, "^data:image/gif;base64,")
+  expect_match(provider_preview(prov, "DotRoot", "pic.webp")$data_uri, "^data:image/webp;base64,")
+})

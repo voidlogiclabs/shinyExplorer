@@ -16,8 +16,23 @@ provider_preview(provider, root, rel_path = "", max_bytes = 24576L)
 \item{max_bytes}{Maximum text preview bytes.}
 }
 \value{
-A list describing preview metadata and content.
+A list describing preview metadata and content, including
+\code{kind} (\code{"dir"}, \code{"text"}, \code{"image"}, or
+\code{"binary"}) and kind-specific fields such as \code{item_count},
+\code{dir_count}, \code{file_count}, \code{text}, \code{table},
+\code{line_count}, \code{truncated}, \code{data_uri}, or
+\code{too_large}.
 }
 \description{
 Read Safe Preview Metadata and Content for an Entry
+}
+\examples{
+tmp <- tempfile("xpl_prev_")
+dir.create(tmp)
+writeLines(c("a,b", "1,2"), file.path(tmp, "data.csv"))
+prov <- local_provider(c(Work = tmp))
+prev <- provider_preview(prov, "Work", "data.csv")
+prev$kind
+prev$line_count
+unlink(tmp, recursive = TRUE)
 }

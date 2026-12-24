@@ -17,3 +17,7 @@ Attaches \code{shinyExplorer} frontend dependencies when launching the
 modal programmatically via \code{open_explorer()} without an
 \code{explorer_button()}.
 }
+\examples{
+ui_mount <- explorer_ui("picker")
+inherits(ui_mount, "shiny.tag")
+}

@@ -21,3 +21,10 @@ A list with \code{root}, \code{root_path}, \code{rel_path}, and \code{full_path}
 \description{
 Resolve and Validate a Relative Path Within a Root
 }
+\examples{
+tmp <- tempfile("xpl_res_")
+dir.create(file.path(tmp, "sub"), recursive = TRUE)
+prov <- local_provider(c(Work = tmp))
+provider_resolve(prov, "Work", "sub")
+unlink(tmp, recursive = TRUE)
+}

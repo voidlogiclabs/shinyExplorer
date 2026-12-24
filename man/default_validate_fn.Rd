@@ -23,3 +23,8 @@ A list with \code{valid} (logical) and \code{message} (character).
 \description{
 Validates user selection before confirming the Explorer modal.
 }
+\examples{
+sel <- data.frame(name = "sales.csv", is_dir = FALSE, stringsAsFactors = FALSE)
+default_validate_fn(sel, mode = "file")
+default_validate_fn(sel[0, , drop = FALSE], mode = "save", save_name = "out.csv")
+}

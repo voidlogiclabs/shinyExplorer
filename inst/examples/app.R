@@ -1,61 +1,121 @@
 library(shiny)
-library(bslib)
 library(shinyExplorer)
 
-pkg_candidate <- normalizePath(file.path("..", ".."), winslash = "/", mustWork = FALSE)
-project_root <- if (dir.exists(file.path(pkg_candidate, "R"))) {
-  pkg_candidate
-} else {
-  normalizePath(".", winslash = "/")
+has_bslib <- requireNamespace("bslib", quietly = TRUE)
+
+create_demo_workspace <- function() {
+  root <- tempfile("shinyExplorer_demo_")
+  dir.create(file.path(root, "data"), recursive = TRUE)
+  dir.create(file.path(root, "scripts"), recursive = TRUE)
+  dir.create(file.path(root, "notes"), recursive = TRUE)
+  dir.create(file.path(root, "empty"), recursive = TRUE)
+
+  writeLines(
+    c(
+      "region,quarter,revenue",
+      "North,Q1,12500",
+      "South,Q1,9800",
+      "East,Q2,14300",
+      "West,Q2,11200"
+    ),
+    file.path(root, "data", "sales.csv")
+  )
+  writeLines(
+    c(
+      "region\tunits",
+      "North\t42",
+      "South\t35"
+    ),
+    file.path(root, "data", "units.tsv")
+  )
+  writeLines(
+    c(
+      "# Sample analysis script",
+      "sales <- read.csv('data/sales.csv')",
+      "aggregate(revenue ~ region, data = sales, sum)"
+    ),
+    file.path(root, "scripts", "analysis.R")
+  )
+  writeLines(
+    c(
+      "# shinyExplorer Demo Workspace",
+      "",
+      "This temporary workspace is created fresh for each demo session",
+      "so you can safely test browsing, previews, and folder creation."
+    ),
+    file.path(root, "notes", "README.md")
+  )
+  root
 }
 
-demo_roots <- c(
-  Project = project_root,
-  Home = fs::path_home()
-)
+demo_card <- function(header_text, ...) {
+  if (isTRUE(has_bslib)) {
+    bslib::card(
+      bslib::card_header(header_text),
+      bslib::card_body(...)
+    )
+  } else {
+    tags$div(
+      style = paste(
+        "border: 1px solid #d0d7de; border-radius: 8px;",
+        "padding: 12px; background: #ffffff; height: 100%;"
+      ),
+      tags$h4(style = "margin-top: 0;", header_text),
+      ...
+    )
+  }
+}
 
-ui <- page_fluid(
-  theme = bs_theme(version = 5, bootswatch = "flatly"),
+demo_page <- function(...) {
+  if (isTRUE(has_bslib)) {
+    bslib::page_fluid(
+      theme = bslib::bs_theme(version = 5, bootswatch = "flatly"),
+      ...
+    )
+  } else {
+    fluidPage(...)
+  }
+}
+
+ui <- demo_page(
   tags$div(
     class = "container py-4",
     tags$h2("shinyExplorer Interactive Demo"),
     tags$p(
       class = "text-muted",
-      "Windows File Explorer-style modal with custom themes, CSS variables, and pluggable UI/server slots."
+      paste(
+        "Desktop file explorer-style modal with custom themes, CSS variables,",
+        "and pluggable UI/server slots. Browsing runs inside an isolated",
+        "temporary workspace."
+      )
     ),
     tags$div(
       class = "row g-3 mt-2",
       tags$div(
         class = "col-md-4",
-        card(
-          card_header("1. Standard File Picker (Windows Light + Custom Column)"),
-          card_body(
-            explorer_button("pick_file", "Open File...", icon = icon("folder-open"), class = "btn-primary"),
-            tags$hr(),
-            verbatimTextOutput("out_file")
-          )
+        demo_card(
+          "1. Standard File Picker (Windows Light + Custom Column)",
+          explorer_button("pick_file", "Open File...", icon = icon("folder-open"), class = "btn-primary"),
+          tags$hr(),
+          verbatimTextOutput("out_file")
         )
       ),
       tags$div(
         class = "col-md-4",
-        card(
-          card_header("2. Dark Theme + Pluggable Preview & Sidebar"),
-          card_body(
-            explorer_button("pick_dark", "Browse (Dark + Plugins)", icon = icon("moon"), class = "btn-dark"),
-            tags$hr(),
-            verbatimTextOutput("out_dark")
-          )
+        demo_card(
+          "2. Dark Theme + Pluggable Preview & Sidebar",
+          explorer_button("pick_dark", "Browse (Dark + Plugins)", icon = icon("moon"), class = "btn-dark"),
+          tags$hr(),
+          verbatimTextOutput("out_dark")
         )
       ),
       tags$div(
         class = "col-md-4",
-        card(
-          card_header("3. Save As + Custom CSS Accent"),
-          card_body(
-            explorer_button("pick_save", "Save As...", icon = icon("save"), class = "btn-outline-primary"),
-            tags$hr(),
-            verbatimTextOutput("out_save")
-          )
+        demo_card(
+          "3. Save As + Custom CSS Accent",
+          explorer_button("pick_save", "Save As...", icon = icon("save"), class = "btn-outline-primary"),
+          tags$hr(),
+          verbatimTextOutput("out_save")
         )
       )
     )
@@ -63,6 +123,12 @@ ui <- page_fluid(
 )
 
 server <- function(input, output, session) {
+  workspace_dir <- create_demo_workspace()
+  session$onSessionEnded(function() {
+    unlink(workspace_dir, recursive = TRUE, force = TRUE)
+  })
+  demo_roots <- c(Workspace = workspace_dir)
+
   # 1. File picker with extra computed "Extension" column
   res_file <- explorer_server(
     id = "pick_file",
@@ -83,13 +149,13 @@ server <- function(input, output, session) {
         ns <- NS(id)
         tagList(
           tags$div(class = "xpl-sidebar-section-label", "Pinned Plugin"),
-          actionButton(ns("jump_r"), "Jump to R/", class = "btn btn-sm btn-outline-info w-100")
+          actionButton(ns("jump_scripts"), "Jump to scripts/", class = "btn btn-sm btn-outline-info w-100")
         )
       },
       server = function(id, state) {
         moduleServer(id, function(input, output, session) {
-          observeEvent(input$jump_r, {
-            state$navigate("Project", "R")
+          observeEvent(input$jump_scripts, {
+            state$navigate("Workspace", "scripts")
           })
         })
       }
