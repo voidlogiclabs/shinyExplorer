@@ -21,3 +21,11 @@ explorer_ui(id)
 ## Value
 
 An invisible span with the `shinyExplorer` dependency attached.
+
+## Examples
+
+``` r
+ui_mount <- explorer_ui("picker")
+inherits(ui_mount, "shiny.tag")
+#> [1] TRUE
+```

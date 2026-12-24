@@ -122,6 +122,25 @@ explorer_server(
 
 A [`shiny::reactive()`](https://rdrr.io/pkg/shiny/man/reactive.html)
 expression returning `NULL` until the user confirms, then a list with
-`paths`, `rel_paths`, `root`, `names`, `mode`, and `is_dir`. Has `open`
-and `close` attributes for programmatic control via
-[`open_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md).
+`paths`, `rel_paths`, `root`, `names`, `mode`, `is_dir`, and (in
+`"save"` mode) `exists`. Has `open` and `close` attributes for
+programmatic control via
+[`open_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md)
+and
+[`close_explorer()`](https://voidlogiclabs.github.io/shinyExplorer/reference/open_explorer.md).
+
+## Examples
+
+``` r
+if (interactive()) {
+  ui <- shiny::fluidPage(
+    explorer_button("picker", "Open File..."),
+    shiny::verbatimTextOutput("picked")
+  )
+  server <- function(input, output, session) {
+    res <- explorer_server("picker", roots = c(Data = tempdir()))
+    output$picked <- shiny::renderPrint(res())
+  }
+  shiny::shinyApp(ui, server)
+}
+```

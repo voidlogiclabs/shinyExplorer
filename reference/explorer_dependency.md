@@ -13,3 +13,11 @@ explorer_dependency()
 ## Value
 
 An `htmlDependency` object.
+
+## Examples
+
+``` r
+dep <- explorer_dependency()
+dep$name
+#> [1] "shinyExplorer"
+```

@@ -40,3 +40,17 @@ explorer_column(
 ## Value
 
 An `xpl_column` object.
+
+## Examples
+
+``` r
+col <- explorer_column(
+  id = "ext_upper",
+  label = "Ext",
+  width = "70px",
+  align = "center",
+  fn = function(item) toupper(item$ext)
+)
+col$label
+#> [1] "Ext"
+```

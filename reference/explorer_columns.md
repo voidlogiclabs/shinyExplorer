@@ -24,3 +24,13 @@ explorer_columns(..., include_defaults = TRUE)
 ## Value
 
 A list of `xpl_column` objects.
+
+## Examples
+
+``` r
+cols <- explorer_columns(
+  explorer_column("ext_tag", "Ext", width = "70px", align = "center")
+)
+vapply(cols, function(x) x$id, character(1L))
+#> [1] "name"     "modified" "type"     "size"     "ext_tag" 
+```

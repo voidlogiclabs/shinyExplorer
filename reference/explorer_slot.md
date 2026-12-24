@@ -26,3 +26,13 @@ explorer_slot(ui, server = NULL)
 ## Value
 
 An object of class `"xpl_slot"`.
+
+## Examples
+
+``` r
+sl <- explorer_slot(
+  ui = function(id) htmltools::tags$div(id = id, "Custom slot")
+)
+inherits(sl, "xpl_slot")
+#> [1] TRUE
+```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shinyExplorer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,9 +47,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.0.9000" id="shinyexplorer-0009000">shinyExplorer 0.0.0.9000<a class="anchor" aria-label="anchor" href="#shinyexplorer-0009000"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="shinyexplorer-010">shinyExplorer 0.1.0<a class="anchor" aria-label="anchor" href="#shinyexplorer-010"></a></h2>
 <div class="section level3">
-<h3 id="new-features-0-0-0-9000">New features<a class="anchor" aria-label="anchor" href="#new-features-0-0-0-9000"></a></h3>
+<h3 id="new-features-0-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-1-0"></a></h3>
 <ul><li>Initial Windows File Explorer-style modal file/directory picker for Shiny (<code><a href="../reference/explorer_button.html">explorer_button()</a></code>, <code><a href="../reference/explorer_ui.html">explorer_ui()</a></code>, <code><a href="../reference/explorer_server.html">explorer_server()</a></code>, <code><a href="../reference/open_explorer.html">open_explorer()</a></code>, <code><a href="../reference/open_explorer.html">close_explorer()</a></code>).</li>
 <li>Root-jailed local filesystem provider (<code><a href="../reference/local_provider.html">local_provider()</a></code>) built on <code>fs</code> with path-traversal, dangling-symlink, hidden-path, reserved-filename, and symlink-escape protection, literal case-insensitive search filtering (<code><a href="../reference/default_filter_fn.html">default_filter_fn()</a></code>), and directory-only navigation/confirmation guards.</li>
 <li>Three-tier theming (<code><a href="../reference/explorer_theme.html">explorer_theme()</a></code>) with <code>windows</code>, <code>windows_dark</code>, <code>minimal</code>, and <code>compact</code> presets, <code>--xpl-*</code> CSS variables, <code>bslib</code> inheritance, and custom CSS support.</li>
@@ -57,14 +57,15 @@
 <li>Interactive demo app (<code><a href="../reference/run_demo.html">run_demo()</a></code>) and <code>testthat</code> / <code><a href="https://rdrr.io/pkg/shiny/man/testServer.html" class="external-link">shiny::testServer()</a></code> test suite.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="uiux--previews-0-0-0-9000">UI/UX &amp; Previews<a class="anchor" aria-label="anchor" href="#uiux--previews-0-0-0-9000"></a></h3>
+<h3 id="uiux--previews-0-1-0">UI/UX &amp; Previews<a class="anchor" aria-label="anchor" href="#uiux--previews-0-1-0"></a></h3>
 <ul><li>Interactive pointer drag and keyboard pane resizing between sidebar, main view, and preview pane.</li>
 <li>Centered empty, filtered-empty (with clear-filters action), and directory read-error states.</li>
 <li>Enhanced previews with structured CSV/TSV table view, line counts, folder/file counts, and binary/oversized image notices.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation--infrastructure-0-0-0-9000">Documentation &amp; Infrastructure<a class="anchor" aria-label="anchor" href="#documentation--infrastructure-0-0-0-9000"></a></h3>
+<h3 id="documentation--infrastructure-0-1-0">Documentation &amp; Infrastructure<a class="anchor" aria-label="anchor" href="#documentation--infrastructure-0-1-0"></a></h3>
 <ul><li>Added <code>pkgdown</code> site configuration, package vignettes, GitHub Actions CI/CD (<code>R-CMD-check</code>, <code>test-coverage</code>, <code>pkgdown</code>, <code>release-version</code>), and community/governance files (<code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code>, <code>LICENSE.md</code>, and GitHub issue/PR templates).</li>
+<li>Prepared for initial CRAN submission (<code>0.1.0</code>): updated <code>DESCRIPTION</code> metadata (<code>Title</code>, <code>Description</code>, <code>Authors@R</code>, <code>utils</code> declared in <code>Imports</code>), added runnable <code>@examples</code> across exported documentation, guarded optional <code>bslib</code> usage in <code><a href="../reference/run_demo.html">run_demo()</a></code> with a temporary sample workspace, fixed relative links in <code>README.md</code>, and added <code>aria-label</code> attributes to icon-only toolbar/navigation buttons.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -72,7 +73,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by VOiD Author.</p>
+  <p>Developed by Vatsal Garg.</p>
 </div>
 
 <div class="pkgdown-footer-right">

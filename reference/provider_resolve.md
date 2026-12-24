@@ -29,3 +29,25 @@ provider_resolve(provider, root, rel_path = "", must_exist = TRUE)
 ## Value
 
 A list with `root`, `root_path`, `rel_path`, and `full_path`.
+
+## Examples
+
+``` r
+tmp <- tempfile("xpl_res_")
+dir.create(file.path(tmp, "sub"), recursive = TRUE)
+prov <- local_provider(c(Work = tmp))
+provider_resolve(prov, "Work", "sub")
+#> $root
+#> [1] "Work"
+#> 
+#> $root_path
+#> [1] "/tmp/RtmpqjBFqx/xpl_res_19177f35ab75"
+#> 
+#> $rel_path
+#> [1] "sub"
+#> 
+#> $full_path
+#> [1] "/tmp/RtmpqjBFqx/xpl_res_19177f35ab75/sub"
+#> 
+unlink(tmp, recursive = TRUE)
+```

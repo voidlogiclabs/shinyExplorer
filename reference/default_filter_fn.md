@@ -30,3 +30,17 @@ default_filter_fn(items, query = "", ext_filter = NULL)
 ## Value
 
 Filtered data.frame.
+
+## Examples
+
+``` r
+items <- data.frame(
+  name = c("docs", "sales.csv", "notes.txt"),
+  is_dir = c(TRUE, FALSE, FALSE),
+  ext = c("", "csv", "txt"),
+  stringsAsFactors = FALSE
+)
+default_filter_fn(items, query = "sal", ext_filter = "csv")
+#>        name is_dir ext
+#> 2 sales.csv  FALSE csv
+```

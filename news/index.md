@@ -1,6 +1,6 @@
 # Changelog
 
-## shinyExplorer 0.0.0.9000
+## shinyExplorer 0.1.0
 
 ### New features
 
@@ -49,3 +49,11 @@
   and community/governance files (`CONTRIBUTING.md`,
   `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE.md`, and GitHub issue/PR
   templates).
+- Prepared for initial CRAN submission (`0.1.0`): updated `DESCRIPTION`
+  metadata (`Title`, `Description`, `Authors@R`, `utils` declared in
+  `Imports`), added runnable `@examples` across exported documentation,
+  guarded optional `bslib` usage in
+  [`run_demo()`](https://voidlogiclabs.github.io/shinyExplorer/reference/run_demo.md)
+  with a temporary sample workspace, fixed relative links in
+  `README.md`, and added `aria-label` attributes to icon-only
+  toolbar/navigation buttons.

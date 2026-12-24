@@ -44,3 +44,15 @@ explorer_theme(
 ## Value
 
 An object of class `"xpl_theme"`.
+
+## Examples
+
+``` r
+th <- explorer_theme(
+  preset = "windows_dark",
+  accent = "#4cc2ff",
+  tokens = list(radius = "12px")
+)
+th$preset
+#> [1] "windows_dark"
+```

@@ -38,3 +38,13 @@ explorer_slots(toolbar = NULL, sidebar = NULL, preview = NULL, footer = NULL)
 ## Value
 
 An object of class `"xpl_slots"`.
+
+## Examples
+
+``` r
+slots <- explorer_slots(
+  footer = htmltools::tags$span("Read-only")
+)
+names(slots)
+#> [1] "toolbar" "sidebar" "preview" "footer" 
+```

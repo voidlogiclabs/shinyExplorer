@@ -34,4 +34,18 @@ provider_roots(provider)
 
 ## Value
 
-An object of class `c("xpl_local_provider", "xpl_provider")`.
+For `local_provider()`, an object of class
+`c("xpl_local_provider", "xpl_provider")`. For `provider_roots()`, a
+named character vector of canonicalized root directory paths.
+
+## Examples
+
+``` r
+tmp <- tempfile("xpl_root_")
+dir.create(tmp)
+prov <- local_provider(c(Work = tmp))
+provider_roots(prov)
+#>                                    Work 
+#> "/tmp/RtmpqjBFqx/xpl_root_19173e4168bd" 
+unlink(tmp, recursive = TRUE)
+```

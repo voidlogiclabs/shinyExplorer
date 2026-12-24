@@ -21,3 +21,12 @@ default_icon_fn(item)
 ## Value
 
 Character scalar icon key.
+
+## Examples
+
+``` r
+default_icon_fn(list(is_dir = TRUE, ext = ""))
+#> [1] "folder"
+default_icon_fn(list(is_dir = FALSE, ext = "csv"))
+#> [1] "table"
+```

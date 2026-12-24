@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shinyExplorer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,15 +78,34 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list describing preview metadata and content.</p>
+    <p>A list describing preview metadata and content, including
+<code>kind</code> (<code>"dir"</code>, <code>"text"</code>, <code>"image"</code>, or
+<code>"binary"</code>) and kind-specific fields such as <code>item_count</code>,
+<code>dir_count</code>, <code>file_count</code>, <code>text</code>, <code>table</code>,
+<code>line_count</code>, <code>truncated</code>, <code>data_uri</code>, or
+<code>too_large</code>.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">tmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"xpl_prev_"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">tmp</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a,b"</span>, <span class="st">"1,2"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">tmp</span>, <span class="st">"data.csv"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">prov</span> <span class="op">&lt;-</span> <span class="fu"><a href="local_provider.html">local_provider</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Work <span class="op">=</span> <span class="va">tmp</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">prev</span> <span class="op">&lt;-</span> <span class="fu">provider_preview</span><span class="op">(</span><span class="va">prov</span>, <span class="st">"Work"</span>, <span class="st">"data.csv"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">prev</span><span class="op">$</span><span class="va">kind</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "text"</span>
+<span class="r-in"><span><span class="va">prev</span><span class="op">$</span><span class="va">line_count</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">tmp</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by VOiD Author.</p>
+  <p>Developed by Vatsal Garg.</p>
 </div>
 
 <div class="pkgdown-footer-right">

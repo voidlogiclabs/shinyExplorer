@@ -1,4 +1,4 @@
 # License
 
     YEAR: 2026
-    COPYRIGHT HOLDER: shinyExplorer authors
+    COPYRIGHT HOLDER: Vatsal Garg

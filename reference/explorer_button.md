@@ -36,3 +36,11 @@ explorer_button(id, label = "Browse...", icon = NULL, class = NULL, ...)
 ## Value
 
 A Shiny UI tag with the `shinyExplorer` dependency attached.
+
+## Examples
+
+``` r
+btn <- explorer_button("picker", label = "Open File...")
+inherits(btn, "shiny.tag")
+#> [1] TRUE
+```
