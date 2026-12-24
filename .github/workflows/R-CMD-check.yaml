@@ -55,5 +55,178 @@ jobs:
 
       - uses: r-lib/actions/check-r-package@v2
         with:
+          check-dir: check
           upload-snapshots: true
           args: ${{ matrix.config.args }}
+
+      - name: Extract R CMD check counts
+        if: always()
+        shell: Rscript {0}
+        env:
+          MATRIX_OS: ${{ matrix.config.os }}
+          MATRIX_R: ${{ matrix.config.r }}
+          MATRIX_ARGS: ${{ matrix.config.args }}
+        run: |
+          logs <- list.files("check", pattern = "^00check\\.log$", recursive = TRUE, full.names = TRUE)
+          status_line <- "unavailable"
+          n_err <- "NA"
+          n_warn <- "NA"
+          n_note <- "NA"
+          if (length(logs) > 0L) {
+            txt <- readLines(logs[[1L]], warn = FALSE)
+            hit <- grep("^Status:", txt, value = TRUE)
+            if (length(hit) > 0L) {
+              status_line <- trimws(sub("^Status:\\s*", "", hit[[length(hit)]]))
+              ext <- function(lbl) {
+                m <- regexec(paste0("([0-9]+)\\s+", lbl, "s?"), status_line)
+                g <- regmatches(status_line, m)[[1L]]
+                if (length(g) >= 2L) g[[2L]] else "0"
+              }
+              n_err <- ext("ERROR")
+              n_warn <- ext("WARNING")
+              n_note <- ext("NOTE")
+            }
+          }
+          job_name <- sprintf("%s (%s)", Sys.getenv("MATRIX_OS"), Sys.getenv("MATRIX_R"))
+          out_file <- sprintf("check-result-%s-%s.tsv", Sys.getenv("MATRIX_OS"), Sys.getenv("MATRIX_R"))
+          writeLines(
+            paste(job_name, Sys.getenv("MATRIX_ARGS"), status_line, n_err, n_warn, n_note, sep = "\t"),
+            out_file
+          )
+
+      - name: Upload check summary snippet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-result-${{ matrix.config.os }}-${{ matrix.config.r }}
+          path: check-result-*.tsv
+          if-no-files-found: ignore
+
+  check-summary:
+    needs: R-CMD-check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Download check summary snippets
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: check-result-*
+          path: check-results
+          merge-multiple: true
+
+      - name: Write summary and update PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const marker = '<!-- shinyExplorer-r-cmd-check -->';
+
+            const parsed = new Map();
+            const resDir = 'check-results';
+            if (fs.existsSync(resDir)) {
+              for (const file of fs.readdirSync(resDir)) {
+                if (!file.endsWith('.tsv')) continue;
+                const line = fs.readFileSync(path.join(resDir, file), 'utf8').trim();
+                const parts = line.split('\t');
+                if (parts.length >= 6) {
+                  parsed.set(parts[0], {
+                    args: parts[1],
+                    status: parts[2],
+                    errors: parts[3],
+                    warnings: parts[4],
+                    notes: parts[5],
+                  });
+                }
+              }
+            }
+
+            const jobs = await github.paginate(
+              github.rest.actions.listJobsForWorkflowRun,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: context.runId,
+                per_page: 100,
+              }
+            );
+
+            const checkJobs = jobs
+              .filter((j) => j.name !== 'check-summary')
+              .sort((a, b) => a.name.localeCompare(b.name));
+
+            const badge = (conclusion) => {
+              if (conclusion === 'success') return '✅ success';
+              if (conclusion === 'failure') return '❌ failure';
+              if (conclusion === 'cancelled') return '⚪ cancelled';
+              if (conclusion === 'skipped') return '⏭️ skipped';
+              return conclusion || 'pending';
+            };
+
+            const rows = checkJobs.map((j) => {
+              const info = parsed.get(j.name);
+              const err = info ? info.errors : '—';
+              const warn = info ? info.warnings : '—';
+              const note = info ? info.notes : '—';
+              const args = info ? `\`${info.args}\`` : '—';
+              return `| [${j.name}](${j.html_url}) | ${badge(j.conclusion)} | ${err} | ${warn} | ${note} | ${args} |`;
+            });
+
+            const headSha = (context.payload.pull_request && context.payload.pull_request.head.sha) || context.sha;
+            const shortSha = headSha.slice(0, 7);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              marker,
+              '## shinyExplorer `R CMD check` Report',
+              '',
+              '| Job | Status | Errors | Warnings | Notes | Args |',
+              '| :--- | :---: | :---: | :---: | :---: | :--- |',
+              ...rows,
+              '',
+              `_Commit \`${shortSha}\` · [Full workflow run](${runUrl})_`,
+            ].join('\n');
+
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, body + '\n');
+            }
+
+            const isSameRepoPR =
+              context.eventName === 'pull_request' &&
+              context.payload.pull_request &&
+              context.payload.pull_request.head.repo &&
+              context.payload.pull_request.head.repo.full_name === `${context.repo.owner}/${context.repo.repo}`;
+
+            if (!isSameRepoPR) {
+              core.info('Skipping PR comment (not a same-repository pull_request event).');
+              return;
+            }
+
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner: context.repo.owner, repo: context.repo.repo, issue_number, per_page: 100 }
+            );
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                body,
+              });
+            }
