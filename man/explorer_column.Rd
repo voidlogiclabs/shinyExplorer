@@ -30,3 +30,13 @@ An \code{xpl_column} object.
 \description{
 Define a Details-View Column for \code{shinyExplorer}
 }
+\examples{
+col <- explorer_column(
+  id = "ext_upper",
+  label = "Ext",
+  width = "70px",
+  align = "center",
+  fn = function(item) toupper(item$ext)
+)
+col$label
+}

@@ -99,10 +99,10 @@ shinyExplorer::run_demo()
 ## Documentation & Community
 
 - Full documentation & articles: <https://voidlogiclabs.github.io/shinyExplorer/>
-- Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Code of Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- Security policy: [SECURITY.md](SECURITY.md)
+- Contributing guide: [CONTRIBUTING.md](https://github.com/voidlogiclabs/shinyExplorer/blob/main/CONTRIBUTING.md)
+- Code of Conduct: [CODE_OF_CONDUCT.md](https://github.com/voidlogiclabs/shinyExplorer/blob/main/CODE_OF_CONDUCT.md)
+- Security policy: [SECURITY.md](https://github.com/voidlogiclabs/shinyExplorer/blob/main/SECURITY.md)
 
 ## License
 
-MIT — see [LICENSE](LICENSE) and [LICENSE.md](LICENSE.md).
+MIT — see [LICENSE](LICENSE) and [LICENSE.md](https://github.com/voidlogiclabs/shinyExplorer/blob/main/LICENSE.md).

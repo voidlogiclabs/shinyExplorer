@@ -16,5 +16,21 @@ close_explorer(explorer)
 Invisibly returns \code{explorer}.
 }
 \description{
-Programmatically Open or Close an Explorer Modal
+Triggers opening or closing an active Explorer modal from server logic
+without requiring a click on \code{explorer_button()}.
+}
+\examples{
+if (interactive()) {
+  ui <- shiny::fluidPage(
+    explorer_ui("picker"),
+    shiny::actionButton("launch", "Open"),
+    shiny::actionButton("dismiss", "Close")
+  )
+  server <- function(input, output, session) {
+    picked <- explorer_server("picker", roots = c(Data = tempdir()))
+    shiny::observeEvent(input$launch, open_explorer(picked))
+    shiny::observeEvent(input$dismiss, close_explorer(picked))
+  }
+  shiny::shinyApp(ui, server)
+}
 }

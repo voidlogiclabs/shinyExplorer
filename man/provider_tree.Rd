@@ -14,8 +14,16 @@ provider_tree(provider, root, rel_path = "")
 \item{rel_path}{Relative directory path.}
 }
 \value{
-A data.frame of child directories.
+A data.frame of child directories with columns \code{name},
+\code{root}, \code{rel_path}, and \code{full_path}.
 }
 \description{
 List Immediate Subdirectories for Navigation Tree
+}
+\examples{
+tmp <- tempfile("xpl_tree_")
+dir.create(file.path(tmp, "alpha"), recursive = TRUE)
+prov <- local_provider(c(Work = tmp))
+provider_tree(prov, "Work")$name
+unlink(tmp, recursive = TRUE)
 }

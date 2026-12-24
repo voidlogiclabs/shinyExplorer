@@ -26,7 +26,7 @@ jobs:
           - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest, r: 'release'}
+          - {os: ubuntu-latest, r: 'release', cran: true}
           - {os: ubuntu-latest, r: 'oldrel-1'}
 
     env:
@@ -44,12 +44,22 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      - uses: r-lib/actions/setup-tinytex@v2
+        if: matrix.config.cran == true
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
+        if: matrix.config.cran != true
         with:
           upload-snapshots: true
           args: 'c("--no-manual")'
+
+      - uses: r-lib/actions/check-r-package@v2
+        if: matrix.config.cran == true
+        with:
+          upload-snapshots: true
+          args: 'c("--as-cran")'

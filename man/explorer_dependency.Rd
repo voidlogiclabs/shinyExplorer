@@ -13,3 +13,7 @@ An \code{htmlDependency} object.
 Returns the \code{htmltools::htmlDependency()} bundling the Explorer
 stylesheet and JavaScript controller.
 }
+\examples{
+dep <- explorer_dependency()
+dep$name
+}

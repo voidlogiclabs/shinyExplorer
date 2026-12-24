@@ -15,6 +15,13 @@
 #' @param class Optional extra CSS class(es) applied to the modal container.
 #'
 #' @return An object of class \code{"xpl_theme"}.
+#' @examples
+#' th <- explorer_theme(
+#'   preset = "windows_dark",
+#'   accent = "#4cc2ff",
+#'   tokens = list(radius = "12px")
+#' )
+#' th$preset
 #' @export
 explorer_theme <- function(preset = c("windows", "windows_dark", "minimal", "compact"),
                            accent = NULL,

@@ -1,5 +1,3 @@
-suppressWarnings(library(shiny))
-
 test_that("explorer_server navigates, filters, creates folders, and confirms selection", {
   tmp <- tempfile("xpl_srv_")
   dir.create(file.path(tmp, "sub"), recursive = TRUE)
@@ -74,6 +72,17 @@ test_that("explorer_server save mode resolves new filename safely", {
       expect_equal(res$names, "clean_report.csv")
       expect_equal(res$mode, "save")
       expect_false(res$exists)
+      expect_null(names(res$exists))
+      expect_length(res$exists, 1L)
+
+      # Existing target reports exists = TRUE as an unnamed logical scalar
+      writeLines("a,b\n1,2", file.path(tmp, "existing.csv"))
+      session$setInputs(xpl_save_name = "existing.csv")
+      session$setInputs(xpl_confirm = 3)
+      res_exist <- session$returned()
+      expect_true(res_exist$exists)
+      expect_null(names(res_exist$exists))
+      expect_length(res_exist$exists, 1L)
     }
   )
 })
@@ -350,4 +359,41 @@ test_that("explorer_server exercises open modal state sync, tree, sort, view, sl
       expect_match(state$validation_msg, "Simulated listing failure")
     }
   )
+})
+
+test_that("multiple explorer_server instances stay isolated and support open/close helpers", {
+  root_a <- tempfile("xpl_iso_a_")
+  root_b <- tempfile("xpl_iso_b_")
+  dir.create(root_a, recursive = TRUE)
+  dir.create(file.path(root_b, "sub_b"), recursive = TRUE)
+  writeLines("alpha", file.path(root_a, "one.txt"))
+  on.exit({
+    unlink(root_a, recursive = TRUE, force = TRUE)
+    unlink(root_b, recursive = TRUE, force = TRUE)
+  }, add = TRUE)
+
+  parent_mod <- function(id) {
+    shiny::moduleServer(id, function(input, output, session) {
+      exp_a <- explorer_server("a", roots = c(A = root_a), mode = "file")
+      exp_b <- explorer_server("b", roots = c(B = root_b), mode = "dir")
+      list(a = exp_a, b = exp_b)
+    })
+  }
+
+  shiny::testServer(parent_mod, {
+    exps <- session$returned
+    expect_identical(open_explorer(exps$a), exps$a)
+    expect_identical(close_explorer(exps$a), exps$a)
+    expect_null(exps$a())
+    expect_null(exps$b())
+
+    session$setInputs("a-xpl_select" = "one.txt", "a-xpl_confirm" = 1)
+    expect_equal(exps$a()$names, "one.txt")
+    expect_null(exps$b())
+
+    session$setInputs("b-xpl_select" = "sub_b", "b-xpl_confirm" = 1)
+    expect_equal(exps$b()$names, "sub_b")
+    expect_true(exps$b()$is_dir)
+    expect_equal(exps$a()$names, "one.txt")
+  })
 })

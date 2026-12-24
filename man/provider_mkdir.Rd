@@ -21,3 +21,10 @@ Resolved path metadata list for the created directory.
 \description{
 Create a Subdirectory Safely Inside a Root
 }
+\examples{
+tmp <- tempfile("xpl_mkdir_")
+dir.create(tmp)
+prov <- local_provider(c(Work = tmp), allow_mkdir = TRUE)
+provider_mkdir(prov, "Work", "", "reports")$rel_path
+unlink(tmp, recursive = TRUE)
+}

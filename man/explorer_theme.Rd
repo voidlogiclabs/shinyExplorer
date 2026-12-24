@@ -35,3 +35,11 @@ Configures the visual appearance of the Explorer modal using built-in Windows
 Explorer-inspired presets, CSS custom property overrides, \code{bslib}
 inheritance, and optional raw custom CSS.
 }
+\examples{
+th <- explorer_theme(
+  preset = "windows_dark",
+  accent = "#4cc2ff",
+  tokens = list(radius = "12px")
+)
+th$preset
+}

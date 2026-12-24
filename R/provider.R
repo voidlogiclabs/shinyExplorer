@@ -10,7 +10,16 @@
 #'   are shown by default.
 #' @param allow_mkdir Logical; whether users may create folders inside roots.
 #'
-#' @return An object of class \code{c("xpl_local_provider", "xpl_provider")}.
+#' @return For \code{local_provider()}, an object of class
+#'   \code{c("xpl_local_provider", "xpl_provider")}. For
+#'   \code{provider_roots()}, a named character vector of canonicalized root
+#'   directory paths.
+#' @examples
+#' tmp <- tempfile("xpl_root_")
+#' dir.create(tmp)
+#' prov <- local_provider(c(Work = tmp))
+#' provider_roots(prov)
+#' unlink(tmp, recursive = TRUE)
 #' @export
 local_provider <- function(roots, show_hidden = FALSE, allow_mkdir = FALSE) {
   if (!is.character(roots) || length(roots) == 0L || anyNA(roots)) {
@@ -65,6 +74,12 @@ provider_roots.xpl_local_provider <- function(provider) {
 #' @param must_exist Logical; if \code{TRUE}, requires the target to exist.
 #'
 #' @return A list with \code{root}, \code{root_path}, \code{rel_path}, and \code{full_path}.
+#' @examples
+#' tmp <- tempfile("xpl_res_")
+#' dir.create(file.path(tmp, "sub"), recursive = TRUE)
+#' prov <- local_provider(c(Work = tmp))
+#' provider_resolve(prov, "Work", "sub")
+#' unlink(tmp, recursive = TRUE)
 #' @export
 provider_resolve <- function(provider, root, rel_path = "", must_exist = TRUE) {
   UseMethod("provider_resolve")
@@ -88,7 +103,17 @@ provider_resolve.xpl_local_provider <- function(provider, root, rel_path = "", m
 #' @param rel_path Relative directory path inside \code{root}.
 #' @param include_hidden Optional logical override for hidden files.
 #'
-#' @return A data.frame of file and directory entries.
+#' @return A data.frame of file and directory entries with columns \code{name},
+#'   \code{root}, \code{rel_path}, \code{full_path}, \code{is_dir}, \code{ext},
+#'   \code{type}, \code{size_bytes}, \code{size}, \code{modified_ts}, and
+#'   \code{modified}.
+#' @examples
+#' tmp <- tempfile("xpl_list_")
+#' dir.create(file.path(tmp, "docs"), recursive = TRUE)
+#' writeLines("a,b\n1,2", file.path(tmp, "data.csv"))
+#' prov <- local_provider(c(Work = tmp))
+#' provider_list(prov, "Work")[, c("name", "is_dir", "type")]
+#' unlink(tmp, recursive = TRUE)
 #' @export
 provider_list <- function(provider, root, rel_path = "", include_hidden = NULL) {
   UseMethod("provider_list")
@@ -184,7 +209,14 @@ provider_list.xpl_local_provider <- function(provider, root, rel_path = "", incl
 #' @param root Root name.
 #' @param rel_path Relative directory path.
 #'
-#' @return A data.frame of child directories.
+#' @return A data.frame of child directories with columns \code{name},
+#'   \code{root}, \code{rel_path}, and \code{full_path}.
+#' @examples
+#' tmp <- tempfile("xpl_tree_")
+#' dir.create(file.path(tmp, "alpha"), recursive = TRUE)
+#' prov <- local_provider(c(Work = tmp))
+#' provider_tree(prov, "Work")$name
+#' unlink(tmp, recursive = TRUE)
 #' @export
 provider_tree <- function(provider, root, rel_path = "") {
   UseMethod("provider_tree")
@@ -204,6 +236,12 @@ provider_tree.xpl_local_provider <- function(provider, root, rel_path = "") {
 #' @param name New folder name.
 #'
 #' @return Resolved path metadata list for the created directory.
+#' @examples
+#' tmp <- tempfile("xpl_mkdir_")
+#' dir.create(tmp)
+#' prov <- local_provider(c(Work = tmp), allow_mkdir = TRUE)
+#' provider_mkdir(prov, "Work", "", "reports")$rel_path
+#' unlink(tmp, recursive = TRUE)
 #' @export
 provider_mkdir <- function(provider, root, rel_path = "", name) {
   UseMethod("provider_mkdir")
@@ -231,7 +269,21 @@ provider_mkdir.xpl_local_provider <- function(provider, root, rel_path = "", nam
 #' @param rel_path Relative path to file or directory.
 #' @param max_bytes Maximum text preview bytes.
 #'
-#' @return A list describing preview metadata and content.
+#' @return A list describing preview metadata and content, including
+#'   \code{kind} (\code{"dir"}, \code{"text"}, \code{"image"}, or
+#'   \code{"binary"}) and kind-specific fields such as \code{item_count},
+#'   \code{dir_count}, \code{file_count}, \code{text}, \code{table},
+#'   \code{line_count}, \code{truncated}, \code{data_uri}, or
+#'   \code{too_large}.
+#' @examples
+#' tmp <- tempfile("xpl_prev_")
+#' dir.create(tmp)
+#' writeLines(c("a,b", "1,2"), file.path(tmp, "data.csv"))
+#' prov <- local_provider(c(Work = tmp))
+#' prev <- provider_preview(prov, "Work", "data.csv")
+#' prev$kind
+#' prev$line_count
+#' unlink(tmp, recursive = TRUE)
 #' @export
 provider_preview <- function(provider, root, rel_path = "", max_bytes = 24576L) {
   UseMethod("provider_preview")
@@ -508,7 +560,7 @@ base64_encode_raw <- function(x) {
 
 parse_delimited_preview <- function(txt, sep = ",", max_rows = 15L, max_cols = 8L) {
   df <- tryCatch(
-    utils::read.table(
+    suppressWarnings(utils::read.table(
       text = txt,
       sep = sep,
       header = TRUE,
@@ -519,7 +571,7 @@ parse_delimited_preview <- function(txt, sep = ",", max_rows = 15L, max_cols = 8
       fill = TRUE,
       quote = "\"",
       na.strings = character(0L)
-    ),
+    )),
     error = function(e) NULL
   )
   if (is.null(df) || ncol(df) == 0L) {

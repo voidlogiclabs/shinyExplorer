@@ -6,6 +6,10 @@
 #' @param ... Additional arguments passed to \code{shiny::runApp()}.
 #'
 #' @return Invisibly returns the result of \code{shiny::runApp()}.
+#' @examples
+#' if (interactive()) {
+#'   run_demo()
+#' }
 #' @export
 run_demo <- function(...) {
   app_dir <- system.file("examples", package = "shinyExplorer")

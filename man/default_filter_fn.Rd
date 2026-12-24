@@ -22,3 +22,12 @@ query and active file extension filter. Folders are always kept when
 filtering by extension so users can continue navigating subdirectories. Apps
 needing regex or fuzzy matching can pass a custom \code{filter_fn}.
 }
+\examples{
+items <- data.frame(
+  name = c("docs", "sales.csv", "notes.txt"),
+  is_dir = c(TRUE, FALSE, FALSE),
+  ext = c("", "csv", "txt"),
+  stringsAsFactors = FALSE
+)
+default_filter_fn(items, query = "sal", ext_filter = "csv")
+}

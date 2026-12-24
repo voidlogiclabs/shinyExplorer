@@ -23,3 +23,9 @@ Wraps custom UI tags and an optional Shiny module server callback so developers
 can plug custom sidebars, toolbar controls, preview renderers, or footer actions
 into the Explorer modal.
 }
+\examples{
+sl <- explorer_slot(
+  ui = function(id) htmltools::tags$div(id = id, "Custom slot")
+)
+inherits(sl, "xpl_slot")
+}

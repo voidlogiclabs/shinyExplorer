@@ -24,3 +24,7 @@ A Shiny UI tag with the \code{shinyExplorer} dependency attached.
 Creates a button bound to an \code{explorer_server(id, ...)} instance so
 clicking it opens the Explorer modal automatically.
 }
+\examples{
+btn <- explorer_button("picker", label = "Open File...")
+inherits(btn, "shiny.tag")
+}
