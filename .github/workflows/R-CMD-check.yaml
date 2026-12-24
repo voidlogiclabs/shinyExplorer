@@ -55,7 +55,7 @@ jobs:
 
       - uses: r-lib/actions/check-r-package@v2
         with:
-          check-dir: check
+          check-dir: '"check"'
           upload-snapshots: true
           args: ${{ matrix.config.args }}
 
