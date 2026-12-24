@@ -46,6 +46,6 @@ dir.create(tmp)
 prov <- local_provider(c(Work = tmp))
 provider_roots(prov)
 #>                                    Work 
-#> "/tmp/RtmpqjBFqx/xpl_root_19173e4168bd" 
+#> "/tmp/Rtmp0nGass/xpl_root_190c67d4c4e4" 
 unlink(tmp, recursive = TRUE)
 ```

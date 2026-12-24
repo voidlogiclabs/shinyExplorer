@@ -41,13 +41,13 @@ provider_resolve(prov, "Work", "sub")
 #> [1] "Work"
 #> 
 #> $root_path
-#> [1] "/tmp/RtmpqjBFqx/xpl_res_19177f35ab75"
+#> [1] "/tmp/Rtmp0nGass/xpl_res_190c3621bf67"
 #> 
 #> $rel_path
 #> [1] "sub"
 #> 
 #> $full_path
-#> [1] "/tmp/RtmpqjBFqx/xpl_res_19177f35ab75/sub"
+#> [1] "/tmp/Rtmp0nGass/xpl_res_190c3621bf67/sub"
 #> 
 unlink(tmp, recursive = TRUE)
 ```
